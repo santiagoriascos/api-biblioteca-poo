@@ -8,7 +8,40 @@ const { ValidationError } = require("../errors/HttpError.js");
 // ============================================================================
 
 // TODO 2.1 · Convierte esta clase en hija de Item (extends).
-class Libro {
+ class Libro extends Item {
+ static MULTA_POR_DIA = 1000;
+ #autor;
+
+ constructor({ id, titulo, disponible, autor } = {}) {
+  super({ id, titulo, disponible });
+  this.autor = autor;
+}
+
+get autor() {
+  return this.#autor;
+}
+
+set autor(valor) {
+  if (typeof valor !== "string" || valor.trim() === "") {
+    throw new ValidationError("El autor es obligatorio");
+  }
+
+  this.#autor = valor.trim();
+}
+
+get tipo() {
+  return "libro";
+}
+
+calcularMulta(diasRetraso) {
+  if (diasRetraso <= 0) return 0;
+  return diasRetraso * Libro.MULTA_POR_DIA;
+}
+
+toJSON() {
+  return { ...super.toJSON(), autor: this.#autor };
+}
+
   // TODO 2.2 · Atributo estático MULTA_POR_DIA = 1000.
 
   // TODO 2.3 · Campo privado #autor.
