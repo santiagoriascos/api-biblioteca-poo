@@ -7,9 +7,81 @@ const { ValidationError, ConflictError } = require("../errors/HttpError.js");
 // ============================================================================
 
 class Item {
-  // TODO 1.1 · Declara los tres campos PRIVADOS: #id, #titulo y #disponible.
+  #id;
+  #titulo;
+  #disponible;
 
   constructor({ id, titulo, disponible = true } = {}) {
+    if (new.target === Item) {
+      throw new TypeError("Item es abstracta");
+    }
+
+    if (typeof disponible !== "boolean") {
+      throw new ValidationError("Disponible debe ser booleano");
+    }
+
+    this.#id = id;
+    this.#disponible = disponible;
+    this.titulo = titulo;
+  }
+
+  get id() {
+    return this.#id;
+  }
+
+  get titulo() {
+    return this.#titulo;
+  }
+
+  set titulo(valor) {
+    if (typeof valor !== "string" || valor.trim() === "") {
+      throw new ValidationError("El título es obligatorio");
+    }
+
+    this.#titulo = valor.trim();
+  }
+
+  get disponible() {
+    return this.#disponible;
+  }
+
+  prestar() {
+    if (!this.#disponible) {
+      throw new ConflictError("El ítem ya está prestado");
+    }
+
+    this.#disponible = false;
+  }
+
+  devolver() {
+    if (this.#disponible) {
+      throw new ConflictError("El ítem ya está disponible");
+    }
+
+    this.#disponible = true;
+  }
+
+  get tipo() {
+    throw new Error("La subclase debe implementar tipo");
+  }
+
+  calcularMulta(diasRetraso) {
+    throw new Error("La subclase debe implementar calcularMulta()");
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      titulo: this.#titulo,
+      disponible: this.#disponible,
+      tipo: this.tipo,
+    };
+  }
+}
+
+module.exports = Item;
+
+
     // TODO 1.2 · Item es ABSTRACTA: no debe poder instanciarse con `new Item(...)`.
     //           Pista: new.target. Si es Item, lanza un TypeError.
 
@@ -17,7 +89,7 @@ class Item {
 
     // TODO 1.4 · Guarda #id y #disponible.
     //           El título guárdalo con el SETTER (this.titulo = titulo) para reutilizar su validación.
-  }
+  
 
   // TODO 1.5 · Getter `id`. Es de SOLO LECTURA: no escribas setter.
 
@@ -38,6 +110,3 @@ class Item {
 
   // TODO 1.11 · toJSON(): devuelve { id, titulo, disponible, tipo }.
   //            (Los campos privados no se convierten a JSON solos.)
-}
-
-module.exports = Item;
