@@ -12,15 +12,24 @@ const { ValidationError } = require("../errors/HttpError.js");
 // ============================================================================
 
 // TODO 3.1 · Haz que ItemRepository sea hija de MemoryRepository (extends).
-class ItemRepository {
-  // TODO 3.2 · Sobrescribe validar(datos). Debe lanzar ValidationError si:
-  //            - `datos` no es un objeto (undefined, null, string, arreglo...), o
-  //            - `datos.tipo` no es "libro" ni "revista".
-  //            (Las reglas de título, autor, etc. ya las valida cada modelo; no las repitas aquí.)
-  //
-  // TODO 3.3 · Sobrescribe construir(id, datos). Según `datos.tipo` debe devolver:
-  //            new Libro({ ...datos, id })   o   new Revista({ ...datos, id })
-  //            Pista: puedes usar un switch o una tabla { libro: Libro, revista: Revista }.
+class ItemRepository extends MemoryRepository {
+  validar(datos) {
+    if (datos === null || typeof datos !== "object" || Array.isArray(datos)) {
+      throw new ValidationError("Los datos deben ser un objeto");
+    }
+
+    if (!Object.hasOwn(datos, "tipo") || (datos.tipo !== "libro" && datos.tipo !== "revista")) {
+      throw new ValidationError("Tipo de ítem inválido");
+    }
+  }
+
+  construir(id, datos) {
+    if (datos.tipo === "libro") {
+      return new Libro({ ...datos, id });
+    }
+
+    return new Revista({ ...datos, id });
+  }
 }
 
 module.exports = ItemRepository;
