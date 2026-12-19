@@ -11,6 +11,12 @@ function createItemRouter({ itemController, authMiddleware }) {
 
   // EJEMPLO ya hecho:
   router.get("/", itemController.listar);
+router.get("/:id", itemController.obtener);
+router.post("/", itemController.crear);
+router.put("/:id", itemController.actualizar);
+router.delete("/:id", itemController.eliminar);
+router.post("/:id/prestar", itemController.prestar);
+router.post("/:id/devolver", itemController.devolver);
 
   // TODO 4.7 · Registra las demás rutas (ver tabla en el README):
   //            GET    /:id            → obtener

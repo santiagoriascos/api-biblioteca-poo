@@ -19,6 +19,41 @@ class ItemController {
     res.json(this.#repositorio.getAll());
   };
 
+  obtener = (req, res) => {
+  const item = this.#repositorio.getById(req.params.id);
+  res.json(item);
+};
+
+crear = (req, res) => {
+  const item = this.#repositorio.create(req.body);
+  res.status(201).json(item);
+};
+
+actualizar = (req, res) => {
+  const item = this.#repositorio.update(req.params.id, req.body);
+  res.json(item);
+};
+
+eliminar = (req, res) => {
+  const item = this.#repositorio.delete(req.params.id);
+  res.json({
+    message: "Ítem eliminado",
+    item,
+  });
+};
+
+prestar = (req, res) => {
+  const item = this.#repositorio.getById(req.params.id);
+  item.prestar();
+  res.json(item);
+};
+
+devolver = (req, res) => {
+  const item = this.#repositorio.getById(req.params.id);
+  item.devolver();
+  res.json(item);
+};
+
   // TODO 4.1 · obtener   → responde con el ítem cuyo id viene en req.params.id.
   // TODO 4.2 · crear     → crea con req.body y responde 201 con el ítem creado.
   // TODO 4.3 · actualizar → actualiza (id en req.params.id, datos en req.body) y responde 200.
