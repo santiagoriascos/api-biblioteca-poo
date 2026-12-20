@@ -11,6 +11,7 @@ function createItemRouter({ itemController, authMiddleware }) {
 
   router.use(authMiddleware.authenticate);
 
+  // EJEMPLO ya hecho:
   router.get("/", itemController.listar);
   router.get("/:id", itemController.obtener);
   router.post("/", authMiddleware.requireRole("admin"), itemController.crear);
